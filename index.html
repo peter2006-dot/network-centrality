@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>自我感知与网络位置 · 社交网络中自我感知中心性的可视分析</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="class-data.js"></script>
+  <script defer src="validation.js"></script>
+  <script defer src="explore.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="page-width header-content">
+      <div class="identity">
+        <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+          <path d="M8 25 21 7 40 16 32 40 8 25 40 16 M21 7 32 40" stroke="#136e68" fill="none" stroke-width="2.5"/>
+          <g fill="#126960"><circle cx="8" cy="25" r="6"/><circle cx="21" cy="7" r="5"/><circle cx="32" cy="40" r="6"/></g>
+          <circle cx="40" cy="16" r="7" fill="#ec7751"/>
+        </svg>
+        <div>
+        <h1>自我感知与网络位置</h1>
+        <p class="intro">同学们能准确判断自己在班级中的位置吗？</p>
+        </div>
+      </div>
+      <nav aria-label="分析导航"><a href="#explore">网络探索</a><a href="#comparisons-heading">分组对照</a><a href="#validation-title">跨班验证</a></nav>
+      <dl class="overview" aria-label="数据范围">
+        <div><dt>班级编号</dt><dd id="class-id"></dd></div>
+        <div><dt>网络节点</dt><dd id="node-count"></dd></div>
+        <div><dt>有向提名</dt><dd id="edge-count"></dd></div>
+      </dl>
+    </div>
+  </header>
+  <main class="page-width" id="explore">
+    <section class="toolbar" aria-label="指标与节点选择">
+      <fieldset class="metric-control">
+        <legend>比较指标</legend>
+        <div class="segments">
+          <label><input type="radio" name="metric" value="indegree" checked><span>入度人数</span></label>
+          <label><input type="radio" name="metric" value="indegreeRank"><span>入度十分位</span></label>
+          <label><input type="radio" name="metric" value="betweenness"><span>介数十分位</span></label>
+          <label><input type="radio" name="metric" value="eigenvector"><span>特征向量十分位</span></label>
+        </div>
+      </fieldset>
+      <div class="selection-controls">
+        <label for="node-picker">节点</label>
+        <select id="node-picker"><option value="">全部节点</option></select>
+        <button type="button" id="previous" disabled title="恢复上一步的成员、指标与社区划分">↶ 上一步</button>
+        <button type="button" id="clear-button">清除选择</button>
+      </div>
+    </section>
+    <div class="reading"><span id="reading" aria-live="polite"></span><a href="#detail">查看详情 ↓</a></div>
+    <div class="analysis-grid">
+      <section class="panel network-panel" aria-labelledby="network-heading">
+        <div class="panel-heading">
+          <div class="split"><h2 id="network-heading">提名关系网络</h2><span id="network-edge-label"></span></div>
+          <p>箭头从发券人指向收券人。点选编号看关系，点下方图例筛选。</p>
+        </div>
+        <svg id="network" viewBox="0 0 690 420" role="group" aria-label="可选择节点的有向提名网络"></svg>
+        <div class="legend" id="filters" aria-label="按偏差筛选"></div>
+      </section>
+      <section class="panel scatter-panel" aria-labelledby="scatter-heading">
+        <div class="panel-heading">
+          <h2 id="scatter-heading">自评与实际值</h2>
+          <p id="scatter-summary"></p>
+        </div>
+        <svg id="scatter" viewBox="0 0 430 420" role="group" aria-label="可选择测量值的散点图"></svg>
+        <div class="legend">
+          <span><i class="diagonal-key"></i>自评等于实际</span>
+          <span id="scatter-count-label">数字表示同位置节点数</span>
+        </div>
+      </section>
+    </div>
+    <div class="stories">
+      <strong>探索案例</strong>
+      <button data-story="flip">同一个人，判断为何反转？</button>
+      <button data-story="same">同获 3 人提名，谁高估了自己？</button>
+      <button data-story="seed">换个社区划分，结论变吗？</button>
+    </div>
+    <div id="story" hidden></div>
+    <div class="analysis-grid secondary-grid">
+      <section class="panel community-panel" aria-labelledby="community-heading">
+        <div class="panel-heading">
+          <div class="split"><h2 id="community-heading">社区偏差分布</h2>
+            <label>划分种子 <select id="seed"></select></label>
+          </div>
+          <p id="seed-note" aria-live="polite"></p>
+          <p>点选行查看成员，圆点数字为同偏差人数。切换种子会转到入度人数，跟踪 369 所在社区。</p>
+        </div>
+        <div class="community-scroll">
+          <div id="community-chart" role="group" aria-label="按社区比较偏差"></div>
+        </div>
+      </section>
+      <section class="panel details" aria-labelledby="detail-title">
+        <div id="detail" aria-live="polite"></div>
+      </section>
+    </div>
+    <section class="panel comparisons" aria-labelledby="comparisons-heading">
+      <div class="panel-heading split"><div><h2 id="comparisons-heading">分析对照</h2><p>展开问题，点表内按钮回到三图核对成员。<span class="scroll-hint">表格可左右滑动。</span></p></div><a href="#explore">返回网络 ↑</a></div>
+      <details id="position-comparison">
+        <summary>介数排名更靠前的人，能更准确地估计收到的提名数吗？</summary>
+        <div id="position-groups" class="comparison-body"></div>
+      </details>
+      <details id="degree-comparison">
+        <summary>同一实际入度下的自评偏差</summary>
+        <div id="degree-groups" class="comparison-body"></div>
+      </details>
+      <details id="rank-comparison">
+        <summary>切换中心性指标后的偏差反转</summary>
+        <div id="rank-pairs" class="comparison-body"></div>
+      </details>
+      <details id="cross-comparison">
+        <summary>跨社区发出提名与自评误差</summary>
+        <div id="cross-groups" class="comparison-body"></div>
+      </details>
+      <details id="missing-comparison">
+        <summary>未作答者处在网络边缘吗？缺失对反转率有多大影响？</summary>
+        <div id="missing-groups" class="comparison-body"></div>
+      </details>
+    </section>
+    <section class="panel validation" aria-labelledby="validation-title">
+      <div class="split">
+        <h2 id="validation-title">跨班验证 · 班级 71 的结果有多普遍？</h2>
+        <label>比较 <select id="measure">
+          <option value="3">介数高低两组 · 并排比较估准率</option>
+          <option value="4">按相同入度分组 · 比较估准率</option>
+          <option value="0">介数 → 特征向量 · 偏差反转率</option>
+          <option value="1">介数 1–5 档 · 提名人数估准率</option>
+          <option value="2">介数 6–10 档 · 提名人数估准率</option>
+        </select></label>
+      </div>
+      <p id="finding" aria-live="polite"></p>
+      <div id="bars"></div>
+      <div id="drill"></div>
+      <details class="method"><summary>如何核对排名和偏差方向？</summary>
+        <p>1 档最低，10 档最高。排名自评与论文附件 S01 的 decile_centrality 对齐，实际排名取作者的 decile_betw_class 和 decile_eigen_class。两项均按自评减实际计算，分别与作者的 474 条有效误差记录核对。</p>
+        <p>入度排名由本项目按班内平均并列名次换算。人数自评和排名自评是两个问题，不能直接相减。社区检测把有向提名合并为无权无向关系，网络图保留原始方向。</p>
+      </details>
+      <p class="detail-note">横条满宽为 100%。其他十班按有效人数合并。仅班级 71 通过网络 ID 和边界核查，其余班使用作者公布的个人指标。两份文件按班级与 ID 核对，604 条记录的五个字段一致。缺失值按问题分别排除。</p>
+    </section>
+    <footer>
+      <a href="https://zenodo.org/records/17818469" target="_blank" rel="noopener">Zenodo v3 · 数据与字段说明 ↗</a>
+      <a href="https://doi.org/10.1073/pnas.2420334122" target="_blank" rel="noopener">PNAS · 论文与附件 S01 ↗</a>
+      <span>网络图为班级 71，跨班验证覆盖 11 个班。十分位越大，班内排名越靠前。</span>
+      <a href="#explore">返回网络 ↑</a>
+    </footer>
+    <noscript><p>请启用 JavaScript 后查看交互图表。</p></noscript>
+  </main>
+</body>
+</html>
